@@ -109,7 +109,7 @@ function inputFor(field) {
     const extra = numericDate
       ? 'inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA"'
       : field.name === 'cpf' ? 'inputmode="numeric" maxlength="14" placeholder="000.000.000-00"'
-      : field.name === 'passport_number' ? 'type="text" inputmode="text" maxlength="24" autocapitalize="characters" spellcheck="false" autocomplete="off"'
+      : field.name === 'passport_number' ? 'maxlength="24" autocapitalize="characters" spellcheck="false" autocomplete="off" data-passport-number="true"'
       : ['primary_phone','secondary_phone','business_phone','payer_phone','employer_phone'].includes(field.name)
         ? 'inputmode="tel" maxlength="19"'
       : field.name === 'monthly_income' ? 'inputmode="decimal" placeholder="Ex.: 5.000,00"'
