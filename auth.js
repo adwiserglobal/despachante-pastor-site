@@ -12,6 +12,7 @@ const submitButton = document.querySelector('#auth-submit');
 const messageBox = document.querySelector('#auth-message');
 const authTitle = document.querySelector('#auth-title');
 const authSubtitle = document.querySelector('#auth-subtitle');
+const passkeyLoginPanel = document.querySelector('#identity-pass-login-panel');
 
 let mode = 'login';
 
@@ -35,6 +36,7 @@ function setMode(nextMode) {
   clearMessage();
   const signup = mode === 'signup';
   const forgot = mode === 'forgot';
+  if (passkeyLoginPanel) passkeyLoginPanel.hidden = mode !== 'login';
   tabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.mode === mode));
   tabsBar.hidden = forgot;
   passwordGroup.hidden = forgot;

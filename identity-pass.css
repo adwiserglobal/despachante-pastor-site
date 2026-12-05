@@ -1,0 +1,58 @@
+/* Identity Pass · login e área do cliente */
+.identity-pass-login[hidden] { display: none !important; }
+.identity-pass-login { margin-top: 25px; padding-top: 20px; border-top: 1px solid #edf0f4; text-align: center; }
+.identity-pass-login-divider { display: flex; align-items: center; gap: 12px; color: #9aa4b2; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+.identity-pass-login-divider::before, .identity-pass-login-divider::after { content: ""; flex: 1; height: 1px; background: #e9edf2; }
+.identity-pass-login-logo { width: min(210px, 72%); margin: 15px auto 12px; padding: 5px 9px; border-radius: 8px; background: #fff; }
+.identity-pass-login-logo img { display: block; width: 100%; height: auto; }
+.identity-pass-login-button { width: 100%; min-height: 49px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 18px; border: 1px solid #d7e1ef; border-radius: 13px; background: #f7faff; color: #102b53; font: 700 12px Inter, sans-serif; cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.identity-pass-login-button:hover:not(:disabled) { transform: translateY(-1px); border-color: #8bb0ef; background: #f0f6ff; }
+.identity-pass-login-button:disabled { opacity: .55; cursor: not-allowed; }
+.identity-pass-login-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.identity-pass-login-button.is-loading { opacity: .7; cursor: wait; }
+.identity-pass-login-hint { margin: 10px auto 0; max-width: 340px; color: #8a95a5; font-size: 10px; line-height: 1.55; }
+.identity-pass-login-message { display: none; margin: 12px 0 0; color: #9a3535; font-size: 11px; line-height: 1.55; }
+.identity-pass-login-message.is-visible { display: block; }
+.identity-pass-login-message.success { color: #256b49; }
+
+.identity-pass-section { margin-top: 34px; scroll-margin-top: 24px; }
+.identity-pass-card { overflow: hidden; padding: 25px 27px 20px; border: 1px solid #dce4ee; border-radius: 22px; background: #fff; box-shadow: 0 16px 45px rgba(7,27,58,.055); }
+.identity-pass-card-head { display: grid; grid-template-columns: 210px minmax(0,1fr); align-items: center; gap: 25px; }
+.identity-pass-logo-shell { display: grid; place-items: center; min-height: 104px; padding: 15px; border: 1px solid #e8edf4; border-radius: 16px; background: #fff; }
+.identity-pass-logo-shell img { display: block; width: 100%; max-width: 190px; height: auto; }
+.identity-pass-eyebrow { display: block; color: #366fc4; font-size: 9px; font-weight: 800; letter-spacing: .15em; }
+.identity-pass-heading h2 { margin: 7px 0 0; color: #102543; font: 800 clamp(18px,2.2vw,24px)/1.2 Manrope,sans-serif; letter-spacing: -.03em; }
+.identity-pass-heading p { margin: 8px 0 0; max-width: 610px; color: #718096; font-size: 12px; line-height: 1.65; }
+.identity-pass-controls { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 22px; padding: 17px 0; border-top: 1px solid #edf1f5; border-bottom: 1px solid #edf1f5; }
+.identity-pass-controls strong { display: block; color: #203b5e; font-size: 12px; }
+.identity-pass-controls p { margin: 5px 0 0; color: #8793a3; font-size: 11px; line-height: 1.55; }
+.identity-pass-controls p[data-tone="error"] { color: #a24a4a; }
+.identity-pass-controls p[data-tone="success"] { color: #347653; }
+.identity-pass-primary { min-height: 42px; flex: 0 0 auto; padding: 0 17px; border: 0; border-radius: 11px; background: #0b2a56; color: #fff; font: 700 11px Inter,sans-serif; cursor: pointer; transition: background .18s ease, transform .18s ease; }
+.identity-pass-primary:hover:not(:disabled) { transform: translateY(-1px); background: #17447f; }
+.identity-pass-primary:disabled { opacity: .45; cursor: not-allowed; }
+.identity-pass-devices { display: grid; gap: 10px; margin-top: 15px; }
+.identity-pass-devices-heading { color: #7b8797; font-size: 10px; font-weight: 700; }
+.identity-pass-empty { padding: 13px 15px; border: 1px dashed #dce4ed; border-radius: 12px; color: #8a96a6; background: #fafbfd; font-size: 11px; line-height: 1.55; }
+.identity-pass-device { display: flex; align-items: center; gap: 12px; padding: 12px 13px; border: 1px solid #e6ebf1; border-radius: 13px; background: #fbfcfd; }
+.identity-pass-device-icon { width: 35px; height: 35px; flex: 0 0 35px; display: grid; place-items: center; border-radius: 10px; background: #edf4ff; color: #376fbd; }
+.identity-pass-device-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.identity-pass-device-copy { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.identity-pass-device-copy strong { overflow-wrap: anywhere; color: #213956; font-size: 11px; }
+.identity-pass-device-copy small { color: #929cab; font-size: 9px; }
+.identity-pass-device-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.identity-pass-text-button, .identity-pass-remove-button { min-height: 31px; padding: 0 10px; border: 1px solid #e0e6ee; border-radius: 8px; background: #fff; color: #526680; font: 700 9px Inter,sans-serif; cursor: pointer; }
+.identity-pass-text-button:hover { border-color: #b8c9df; color: #1c4c85; }
+.identity-pass-remove-button { color: #a34f4f; }
+.identity-pass-remove-button:hover { border-color: #e2baba; background: #fff8f8; }
+.identity-pass-footnote { margin: 15px 0 0; color: #98a2b0; font-size: 9px; line-height: 1.6; }
+@media (max-width: 680px) {
+  .identity-pass-card { padding: 18px 16px 16px; border-radius: 18px; }
+  .identity-pass-card-head { grid-template-columns: 1fr; gap: 15px; }
+  .identity-pass-logo-shell { min-height: 75px; }
+  .identity-pass-logo-shell img { max-width: 160px; }
+  .identity-pass-controls { align-items: stretch; flex-direction: column; gap: 13px; }
+  .identity-pass-primary { width: 100%; }
+  .identity-pass-device { align-items: flex-start; flex-wrap: wrap; }
+  .identity-pass-device-actions { width: 100%; justify-content: flex-end; }
+}

@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="./briefing-updates.css" />
     <link rel="stylesheet" href="./client-portal.css" />
     <link rel="stylesheet" href="./portal-shell.css" />
+    <link rel="stylesheet" href="./identity-pass.css" />
   </head>
   <body class="client-portal-page portal-with-sidebar">
     <div class="portal-shell">
@@ -30,6 +31,7 @@
           <a class="is-active" href="./portal.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span> Minhas solicitações</a>
           <button type="button" data-proxy="#new-self-application"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span> Nova aplicação</button>
           <button type="button" data-proxy="#new-family-application"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c1.9.7 3 2.4 3 5.2"/></svg></span> Adicionar familiar</button>
+          <a href="#identity-pass-section"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 6v5c0 4.8-2.9 8.2-7 10-4.1-1.8-7-5.2-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span> Identity Pass</a>
         </nav>
         <div class="portal-sidebar-foot">
           <button class="logout-button" id="portal-logout" type="button">Sair</button>
@@ -82,6 +84,27 @@
           <div id="portal-tracking" class="portal-applications"></div>
         </div>
 
+        <section id="identity-pass-section" class="identity-pass-section" aria-labelledby="identity-pass-title">
+          <div class="identity-pass-card">
+            <div class="identity-pass-card-head">
+              <div class="identity-pass-logo-shell"><img src="./assets/identity-pass-logo.webp" alt="Identity Pass" /></div>
+              <div class="identity-pass-heading">
+                <span class="identity-pass-eyebrow">SEGURANÇA DA CONTA</span>
+                <h2 id="identity-pass-title">Sua conta, protegida pelo seu dispositivo.</h2>
+                <p>Ative uma chave de acesso para entrar sem senha usando Face ID, Touch ID, Windows Hello ou o PIN do seu dispositivo.</p>
+              </div>
+            </div>
+            <div class="identity-pass-controls">
+              <div>
+                <strong id="identity-pass-status-title">Verificando seus dispositivos...</strong>
+                <p id="identity-pass-status" role="status" aria-live="polite">Carregando as chaves de acesso vinculadas à sua conta.</p>
+              </div>
+              <button id="identity-pass-enable" class="identity-pass-primary" type="button" disabled>Adicionar dispositivo</button>
+            </div>
+            <div id="identity-pass-devices" class="identity-pass-devices" aria-live="polite"></div>
+            <p class="identity-pass-footnote">O Identity Pass é exclusivo do Despachante Pastor. Suas chaves ficam vinculadas à sua conta e não substituem o acesso por e-mail e senha.</p>
+          </div>
+        </section>
       </div>
       <dialog id="family-application-dialog" class="family-application-dialog" aria-labelledby="family-modal-title">
         <form id="family-application-form" class="family-modal-form">
@@ -109,11 +132,12 @@
       </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
     <script src="./supabase-client.js"></script>
     <script src="./session-guard.js"></script>
     <script src="./loading-screen.js"></script>
     <script src="./portal.js"></script>
+    <script src="./identity-pass-client.js"></script>
     <script src="./portal-shell.js"></script>
     <a class="floating-whatsapp" href="https://wa.me/551144382633?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20gostaria%20de%20atendimento." target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp" title="Conversar no WhatsApp">
     <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3.1A12.8 12.8 0 0 0 5.02 22.38l-1.7 6.4 6.53-1.72A12.8 12.8 0 1 0 16 3.1Zm0 23.2a10.35 10.35 0 0 1-5.3-1.44l-.38-.22-3.9 1.02 1.04-3.8-.24-.38A10.4 10.4 0 1 1 16 26.3Zm5.77-7.87c-.31-.16-1.85-.91-2.14-1.02-.29-.1-.49-.15-.7.16-.2.31-.8 1.02-.98 1.23-.18.2-.36.23-.68.07-.31-.16-1.32-.48-2.52-1.56-.93-.83-1.55-1.85-1.73-2.17-.18-.31-.02-.48.14-.64.14-.14.31-.36.47-.55.16-.18.21-.31.31-.52.11-.21.06-.39-.02-.55-.08-.16-.7-1.69-.97-2.3-.25-.62-.51-.53-.7-.54h-.6c-.21 0-.55.08-.84.39-.28.31-1.1 1.08-1.1 2.62s1.13 3.03 1.28 3.24c.16.2 2.22 3.37 5.36 4.74.75.32 1.33.51 1.79.66.75.24 1.43.2 1.97.12.6-.09 1.85-.76 2.11-1.49.26-.73.26-1.36.18-1.49-.08-.13-.29-.21-.6-.36Z"/></svg>

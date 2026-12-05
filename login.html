@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="./briefing-updates.css" />
     <link rel="stylesheet" href="./portal.css" />
     <link rel="stylesheet" href="./auth-extras.css" />
+    <link rel="stylesheet" href="./identity-pass.css" />
     <link rel="stylesheet" href="./responsive.css" />
   </head>
   <body class="auth-page">
@@ -65,14 +66,26 @@
 
             <button id="auth-submit" class="button button-gold button-large auth-submit" type="submit">Entrar</button>
           </form>
+
+          <section id="identity-pass-login-panel" class="identity-pass-login" aria-label="Entrar com Identity Pass">
+            <div class="identity-pass-login-divider"><span>OU ENTRE SEM SENHA</span></div>
+            <div class="identity-pass-login-logo"><img src="./assets/identity-pass-logo.webp" alt="Identity Pass" /></div>
+            <button id="identity-pass-login-button" class="identity-pass-login-button" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2V8a5 5 0 0 0-5-5Zm-3 7V8a3 3 0 1 1 6 0v2H9Zm3 3.2a1.8 1.8 0 0 1 .9 3.36V18h-1.8v-2.44A1.8 1.8 0 0 1 12 13.2Z"/></svg>
+              Continuar com Identity Pass
+            </button>
+            <p class="identity-pass-login-hint">Use a biometria, o PIN ou a chave de acesso salva no seu dispositivo.</p>
+            <p id="identity-pass-login-message" class="identity-pass-login-message" role="status" aria-live="polite"></p>
+          </section>
         </div>
       </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
     <script src="./supabase-client.js"></script>
     <script src="./session-guard.js"></script>
     <script src="./loading-screen.js"></script>
     <script src="./auth.js"></script>
+    <script src="./identity-pass-login.js"></script>
   </body>
 </html>
