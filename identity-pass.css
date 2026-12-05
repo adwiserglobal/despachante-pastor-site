@@ -3,7 +3,7 @@
 .identity-pass-login { margin-top: 25px; padding-top: 20px; border-top: 1px solid #edf0f4; text-align: center; }
 .identity-pass-login-divider { display: flex; align-items: center; gap: 12px; color: #9aa4b2; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
 .identity-pass-login-divider::before, .identity-pass-login-divider::after { content: ""; flex: 1; height: 1px; background: #e9edf2; }
-.identity-pass-login-logo { width: min(210px, 72%); margin: 15px auto 12px; padding: 5px 9px; border-radius: 8px; background: #fff; }
+.identity-pass-login-logo { width: min(210px, 72%); margin: 15px auto 12px; padding: 10px 13px; border: 1px solid #1b3963; border-radius: 12px; background: #071b3a; }
 .identity-pass-login-logo img { display: block; width: 100%; height: auto; }
 .identity-pass-login-button { width: 100%; min-height: 49px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 18px; border: 1px solid #d7e1ef; border-radius: 13px; background: #f7faff; color: #102b53; font: 700 12px Inter, sans-serif; cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
 .identity-pass-login-button:hover:not(:disabled) { transform: translateY(-1px); border-color: #8bb0ef; background: #f0f6ff; }
@@ -18,7 +18,7 @@
 .identity-pass-section { margin-top: 34px; scroll-margin-top: 24px; }
 .identity-pass-card { overflow: hidden; padding: 25px 27px 20px; border: 1px solid #dce4ee; border-radius: 22px; background: #fff; box-shadow: 0 16px 45px rgba(7,27,58,.055); }
 .identity-pass-card-head { display: grid; grid-template-columns: 210px minmax(0,1fr); align-items: center; gap: 25px; }
-.identity-pass-logo-shell { display: grid; place-items: center; min-height: 104px; padding: 15px; border: 1px solid #e8edf4; border-radius: 16px; background: #fff; }
+.identity-pass-logo-shell { display: grid; place-items: center; min-height: 104px; padding: 18px; border: 1px solid #1b3963; border-radius: 16px; background: #071b3a; }
 .identity-pass-logo-shell img { display: block; width: 100%; max-width: 190px; height: auto; }
 .identity-pass-eyebrow { display: block; color: #366fc4; font-size: 9px; font-weight: 800; letter-spacing: .15em; }
 .identity-pass-heading h2 { margin: 7px 0 0; color: #102543; font: 800 clamp(18px,2.2vw,24px)/1.2 Manrope,sans-serif; letter-spacing: -.03em; }
