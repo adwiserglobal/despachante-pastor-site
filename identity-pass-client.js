@@ -9,6 +9,7 @@
   const devicesRoot = document.getElementById('identity-pass-devices');
   let credentials = [];
   let busy = false;
+  let featureEnabled = true;
 
   const browserSupportsPasskeys = () =>
     window.isSecureContext &&
@@ -19,6 +20,10 @@
     statusTitle.textContent = title;
     statusText.textContent = message;
     statusText.dataset.tone = tone;
+  }
+
+  function isFeatureDisabled(error) {
+    return String(error?.code || '').toLowerCase() === 'passkey_disabled' || String(error?.message || '').toLowerCase().includes('passkey_disabled');
   }
 
   function explainError(error) {
@@ -104,6 +109,11 @@
   }
 
   async function refreshCredentials() {
+    if (!featureEnabled) {
+      enableButton.disabled = true;
+      setStatus('Identity Pass ainda não ativado', 'A equipe precisa concluir a ativação nas configurações de autenticação do Despachante Pastor.', 'error');
+      return;
+    }
     if (!browserSupportsPasskeys()) {
       enableButton.disabled = true;
       setStatus('Chaves de acesso indisponíveis', 'Use um navegador atualizado em uma conexão segura (HTTPS) e tente novamente.', 'error');
@@ -132,6 +142,7 @@
       enableButton.disabled = busy;
     } catch (error) {
       console.error('[Despachante Identity Pass] Falha ao listar chaves:', error);
+      if (isFeatureDisabled(error)) featureEnabled = false;
       setStatus('Não foi possível carregar os dispositivos', explainError(error), 'error');
       devicesRoot.replaceChildren();
       enableButton.disabled = true;
@@ -151,10 +162,11 @@
       await refreshCredentials();
     } catch (error) {
       console.error('[Despachante Identity Pass] Falha ao cadastrar chave:', error);
+      if (isFeatureDisabled(error)) featureEnabled = false;
       setStatus('Não foi possível ativar', explainError(error), 'error');
     } finally {
       busy = false;
-      enableButton.disabled = !browserSupportsPasskeys();
+      enableButton.disabled = !browserSupportsPasskeys() || !featureEnabled;
       if (credentials.length) enableButton.textContent = 'Adicionar outro dispositivo';
       else enableButton.textContent = 'Adicionar dispositivo';
     }
@@ -185,7 +197,7 @@
       setStatus('Não foi possível renomear', explainError(error), 'error');
     } finally {
       busy = false;
-      enableButton.disabled = !browserSupportsPasskeys();
+      enableButton.disabled = !browserSupportsPasskeys() || !featureEnabled;
     }
   }
 
@@ -205,7 +217,7 @@
       setStatus('Não foi possível remover', explainError(error), 'error');
     } finally {
       busy = false;
-      enableButton.disabled = !browserSupportsPasskeys();
+      enableButton.disabled = !browserSupportsPasskeys() || !featureEnabled;
     }
   }
 
