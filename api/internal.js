@@ -190,8 +190,39 @@ export default async function handler(req, res) {
       const { data: stages, error: stagesError } = await sb
         .from('lead_stages').select('id,name,color,position').order('position', { ascending: true });
       if (stagesError) throw stagesError;
+
+      const quoteIds = (data || []).map((row) => row.id);
+      let quoteActivity = [];
+      if (quoteIds.length) {
+        const { data: activityRows } = await sb.from('internal_access_audit')
+          .select('resource_id,action,created_at')
+          .eq('resource_type', 'quote_requests')
+          .in('resource_id', quoteIds)
+          .order('created_at', { ascending: false })
+          .limit(5000);
+        quoteActivity = activityRows || [];
+      }
+      const latestQuoteActivity = new Map();
+      const latestWonAt = new Map();
+      quoteActivity.forEach((event) => {
+        if (!latestQuoteActivity.has(event.resource_id)) latestQuoteActivity.set(event.resource_id, event.created_at);
+        if (event.action === 'status:won' && !latestWonAt.has(event.resource_id)) {
+          latestWonAt.set(event.resource_id, event.created_at);
+        }
+      });
+
+      const rows = (data || []).map((row) => {
+        const lastActivity = latestQuoteActivity.get(row.id);
+        const timestamps = [row.created_at, lastActivity].filter(Boolean).map((value) => new Date(value).getTime()).filter(Number.isFinite);
+        return {
+          ...row,
+          last_activity_at: timestamps.length ? new Date(Math.max(...timestamps)).toISOString() : row.created_at,
+          completed_at: row.status === 'won' ? latestWonAt.get(row.id) || null : null,
+        };
+      });
+
       await audit(sb, user, 'list', 'quote_requests');
-      return json(res, 200, { rows: data || [], stages: stages || [] });
+      return json(res, 200, { rows, stages: stages || [] });
     }
 
     if (action === 'update_quote_status') {
@@ -213,6 +244,26 @@ export default async function handler(req, res) {
         .order('updated_at', { ascending: false })
         .limit(300);
       if (error) throw error;
+
+      const visaIds = (data || []).map((row) => row.id);
+      let visaActivity = [];
+      if (visaIds.length) {
+        const { data: activityRows } = await sb.from('internal_access_audit')
+          .select('resource_id,action,created_at')
+          .eq('resource_type', 'visa_applications')
+          .in('resource_id', visaIds)
+          .order('created_at', { ascending: false })
+          .limit(5000);
+        visaActivity = activityRows || [];
+      }
+      const latestVisaActivity = new Map();
+      const latestCompletedAt = new Map();
+      visaActivity.forEach((event) => {
+        if (!latestVisaActivity.has(event.resource_id)) latestVisaActivity.set(event.resource_id, event.created_at);
+        if (event.action === 'status:completed' && !latestCompletedAt.has(event.resource_id)) {
+          latestCompletedAt.set(event.resource_id, event.created_at);
+        }
+      });
 
       const { data: requestRows } = await sb.from('visa_info_requests')
         .select('application_id,status,created_at').order('created_at', { ascending: false }).limit(1000);
@@ -240,6 +291,9 @@ export default async function handler(req, res) {
         ].filter((value) => value !== undefined && value !== null && String(value).trim() !== '')
           .map((value) => String(value));
 
+        const auditActivity = latestVisaActivity.get(row.id);
+        const timestamps = [row.updated_at, row.created_at, auditActivity]
+          .filter(Boolean).map((value) => new Date(value).getTime()).filter(Number.isFinite);
         return {
           info_request: latestRequest.get(row.id) || null,
           id: row.id,
@@ -248,6 +302,8 @@ export default async function handler(req, res) {
           current_step: row.current_step,
           created_at: row.created_at,
           updated_at: row.updated_at,
+          last_activity_at: timestamps.length ? new Date(Math.max(...timestamps)).toISOString() : row.updated_at || row.created_at,
+          completed_at: row.status === 'completed' ? latestCompletedAt.get(row.id) || row.updated_at || null : null,
           submitted_at: row.submitted_at,
           applicant_name: applicantName,
           applicant_email: applicantEmail,

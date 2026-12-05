@@ -45,6 +45,16 @@ const contactsView = document.querySelector('#contacts-view');
 const visasView = document.querySelector('#visas-view');
 const viewTitle = document.querySelector('#view-title');
 const kanbanRoot = document.querySelector('#kanban-root');
+const overviewView = document.querySelector('#overview-view');
+const overviewMetrics = document.querySelector('#overview-metrics');
+const overviewToday = document.querySelector('#overview-today');
+const overviewLastUpdated = document.querySelector('#overview-last-updated');
+const overviewQueue = document.querySelector('#overview-queue');
+const overviewQueueTitle = document.querySelector('#overview-queue-title');
+const overviewQueueDescription = document.querySelector('#overview-queue-description');
+const overviewQueueCount = document.querySelector('#overview-queue-count');
+const overviewContactFunnel = document.querySelector('#overview-contact-funnel');
+const overviewVisaFunnel = document.querySelector('#overview-visa-funnel');
 const contactStats = document.querySelector('#contact-stats');
 const visasBody = document.querySelector('#visas-table-body');
 const visasEmpty = document.querySelector('#visas-empty');
@@ -61,7 +71,9 @@ const detailContent = document.querySelector('#visa-detail-content');
 const closeDetail = document.querySelector('#close-visa-detail');
 
 let currentUser = null;
-let currentView = 'contacts';
+let currentView = 'overview';
+let overviewQueueMode = 'stale';
+let overviewStaleDays = 3;
 let contactRows = [];
 let visaRows = [];
 let loadingData = false;
@@ -209,6 +221,19 @@ visaClearFilters?.addEventListener('click', () => {
   renderVisas();
 });
 
+function setInternalView(view) {
+  currentView = view;
+  navButtons.forEach((item) => item.classList.toggle('active', item.dataset.view === view));
+  overviewView.hidden = view !== 'overview';
+  contactsView.hidden = view !== 'contacts';
+  visasView.hidden = view !== 'visas';
+  viewTitle.textContent = ({
+    overview: 'Visão geral',
+    contacts: 'Contatos recebidos',
+    visas: 'Formulários de visto',
+  })[view] || 'Área interna';
+}
+
 // Atualiza o quadro automaticamente a cada minuto, sem interromper arrastes ou janelas abertas
 setInterval(() => {
   if (document.hidden || !currentUser || loadingData || (kanban && kanban.busy)) return;
@@ -218,12 +243,18 @@ setInterval(() => {
 document.addEventListener('internal:open-card', (event) => kanban?.openCard(event.detail));
 
 navButtons.forEach((button) => {
+  button.addEventListener('click', () => setInternalView(button.dataset.view));
+});
+
+document.querySelectorAll('[data-overview-action]').forEach((button) => {
   button.addEventListener('click', () => {
-    currentView = button.dataset.view;
-    navButtons.forEach((item) => item.classList.toggle('active', item === button));
-    contactsView.hidden = currentView !== 'contacts';
-    visasView.hidden = currentView !== 'visas';
-    viewTitle.textContent = currentView === 'contacts' ? 'Contatos recebidos' : 'Formulários de visto';
+    const view = button.dataset.overviewAction;
+    setInternalView(view);
+    if (view === 'contacts') kanban?.setStatusFilter('');
+    if (view === 'visas' && visaSearchInput) {
+      visaSearchInput.value = '';
+      renderVisas();
+    }
   });
 });
 
@@ -377,6 +408,7 @@ function visaMatchesFilters(row) {
       row.id,
       row.country,
       row.status,
+      labelStatus(row.status),
       row.applicant_name,
       row.applicant_email,
       ...(Array.isArray(row.search_values) ? row.search_values : []),
@@ -399,6 +431,330 @@ function visaMatchesFilters(row) {
   if (from && (!updatedDate || updatedDate < from)) return false;
   if (to && (!updatedDate || updatedDate > to)) return false;
   return true;
+}
+
+function overviewDaysSince(value) {
+  if (!value) return 0;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 0;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  date.setHours(0, 0, 0, 0);
+  return Math.max(0, Math.floor((today.getTime() - date.getTime()) / 86400000));
+}
+
+function overviewDateInCurrentMonth(value) {
+  if (!value) return false;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return false;
+  const now = new Date();
+  return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+}
+
+function overviewRelativeAge(days) {
+  if (days <= 0) return 'Atualizado hoje';
+  if (days === 1) return 'há 1 dia';
+  return `há ${days} dias`;
+}
+
+function renderOverviewMetric({ label, value, detail, icon, tone = 'navy', onClick }) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = `overview-metric ${tone}`;
+  card.addEventListener('click', onClick);
+
+  const top = document.createElement('span');
+  top.className = 'overview-metric-top';
+  const title = createText('span', label, 'overview-metric-label');
+  const iconNode = document.createElement('span');
+  iconNode.className = 'overview-metric-icon';
+  iconNode.innerHTML = icon;
+  top.append(title, iconNode);
+
+  const count = createText('strong', value, 'overview-metric-value');
+  const note = createText('span', detail, 'overview-metric-detail');
+  const action = document.createElement('span');
+  action.className = 'overview-metric-action';
+  action.textContent = 'Ver detalhes';
+  const arrow = document.createElement('span');
+  arrow.textContent = '→';
+  action.appendChild(arrow);
+  card.append(top, count, note, action);
+  overviewMetrics.appendChild(card);
+}
+
+function renderOverviewBreakdown(container, rows, total, onSelect) {
+  container.replaceChildren();
+  if (!total) {
+    container.appendChild(createText('p', 'Nenhum registro nesta categoria.', 'overview-breakdown-empty'));
+    return;
+  }
+  rows.forEach((row) => {
+    const line = document.createElement('button');
+    line.type = 'button';
+    line.className = 'overview-breakdown-row';
+    line.addEventListener('click', () => onSelect(row.key));
+    const head = document.createElement('span');
+    head.className = 'overview-breakdown-head';
+    head.append(createText('span', row.label), createText('strong', row.value));
+    const track = document.createElement('span');
+    track.className = 'overview-breakdown-track';
+    const fill = document.createElement('span');
+    fill.className = 'overview-breakdown-fill';
+    fill.style.width = `${Math.max(0, Math.min(100, (row.value / total) * 100))}%`;
+    track.appendChild(fill);
+    line.append(head, track);
+    container.appendChild(line);
+  });
+}
+
+function getOverviewQueues() {
+  const openContactStatuses = new Set(['new', 'contacted', 'in_progress']);
+  const openVisaStatuses = new Set(['draft', 'submitted', 'in_review', 'needs_information']);
+  const stale = [];
+
+  contactRows.forEach((row) => {
+    if (!openContactStatuses.has(row.status)) return;
+    const lastActivity = row.last_activity_at || row.created_at;
+    const days = overviewDaysSince(lastActivity);
+    if (days <= 3) return;
+    stale.push({
+      id: row.id,
+      type: 'contact',
+      name: row.name || 'Contato sem nome',
+      subtitle: `${readableService(row.service)} · ${labelStatus(row.status)}`,
+      date: lastActivity,
+      days,
+      open: () => {
+        setInternalView('contacts');
+        kanban?.openCard(row.id);
+      },
+    });
+  });
+
+  visaRows.forEach((row) => {
+    if (!openVisaStatuses.has(row.status)) return;
+    const lastActivity = row.last_activity_at || row.updated_at || row.created_at;
+    const days = overviewDaysSince(lastActivity);
+    if (days <= 3) return;
+    stale.push({
+      id: row.id,
+      type: 'visa',
+      name: row.applicant_name || 'Solicitante sem nome',
+      subtitle: `Visto EUA · ${labelStatus(row.status)}`,
+      date: lastActivity,
+      days,
+      open: () => {
+        setInternalView('visas');
+        openVisa(row);
+      },
+    });
+  });
+
+  stale.sort((a, b) => b.days - a.days);
+  const completed = [
+    ...contactRows
+      .filter((row) => row.status === 'won' && overviewDateInCurrentMonth(row.completed_at))
+      .map((row) => ({
+        id: row.id,
+        type: 'contact',
+        name: row.name || 'Contato sem nome',
+        subtitle: `${readableService(row.service)} · Atendimento concluído`,
+        date: row.completed_at,
+        days: overviewDaysSince(row.completed_at),
+        open: () => {
+          setInternalView('contacts');
+          kanban?.openCard(row.id);
+        },
+      })),
+    ...visaRows
+      .filter((row) => row.status === 'completed' && overviewDateInCurrentMonth(row.completed_at))
+      .map((row) => ({
+        id: row.id,
+        type: 'visa',
+        name: row.applicant_name || 'Solicitante sem nome',
+        subtitle: 'Visto EUA · Concluído',
+        date: row.completed_at,
+        days: overviewDaysSince(row.completed_at),
+        open: () => {
+          setInternalView('visas');
+          openVisa(row);
+        },
+      })),
+  ].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  return { stale, completed };
+}
+
+function renderOverviewQueue() {
+  const { stale, completed } = getOverviewQueues();
+  overviewQueue.replaceChildren();
+
+  const isCompleted = overviewQueueMode === 'completed';
+  const rows = isCompleted
+    ? completed
+    : stale.filter((item) => item.days > overviewStaleDays);
+  overviewQueueTitle.textContent = isCompleted
+    ? 'Concluídos neste mês'
+    : 'Solicitações sem atualização';
+  overviewQueueDescription.textContent = isCompleted
+    ? 'Atendimentos e vistos finalizados com conclusão registrada neste mês.'
+    : `Itens em aberto sem movimentação registrada há mais de ${overviewStaleDays} dias.`;
+  overviewQueueCount.textContent = String(rows.length);
+
+  if (!rows.length) {
+    const empty = document.createElement('div');
+    empty.className = 'overview-queue-empty';
+    empty.appendChild(createText('strong', isCompleted ? 'Nenhuma conclusão registrada neste mês.' : 'Tudo em dia por aqui.'));
+    empty.appendChild(createText('p', isCompleted
+      ? 'Quando um atendimento ou visto for marcado como concluído, ele aparecerá nesta lista.'
+      : `Não há solicitações abertas acima de ${overviewStaleDays} dias sem atualização registrada.`));
+    overviewQueue.appendChild(empty);
+    return;
+  }
+
+  rows.slice(0, 8).forEach((item) => {
+    const line = document.createElement('article');
+    line.className = 'overview-queue-item';
+    const info = document.createElement('div');
+    info.className = 'overview-queue-info';
+    const top = document.createElement('div');
+    top.className = 'overview-queue-title-line';
+    top.append(createText('strong', item.name), createText('span', item.type === 'visa' ? 'VISTO' : 'CONTATO', 'overview-type-chip'));
+    info.append(top);
+    info.appendChild(createText('span', item.subtitle, 'overview-queue-subtitle'));
+    const meta = createText('span', isCompleted
+      ? `Concluído em ${fmtDate(item.date)}`
+      : `${overviewRelativeAge(item.days)} · Última movimentação em ${fmtDate(item.date)}`, 'overview-queue-meta');
+    info.appendChild(meta);
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'overview-open-button';
+    open.textContent = 'Abrir';
+    open.addEventListener('click', item.open);
+    line.append(info, open);
+    overviewQueue.appendChild(line);
+  });
+
+  if (rows.length > 8) {
+    overviewQueue.appendChild(createText('p', `Mostrando 8 de ${rows.length} registros. Use os indicadores acima para refinar a fila.`, 'overview-queue-more'));
+  }
+}
+
+function renderOverview() {
+  if (!overviewMetrics) return;
+  const now = new Date();
+  if (overviewToday) {
+    overviewToday.textContent = new Intl.DateTimeFormat('pt-BR', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    }).format(now);
+  }
+  if (overviewLastUpdated) {
+    overviewLastUpdated.textContent = `Dados atualizados às ${new Intl.DateTimeFormat('pt-BR', {
+      hour: '2-digit', minute: '2-digit',
+    }).format(now)}`;
+  }
+
+  const newContacts = contactRows.filter((row) => row.status === 'new').length;
+  const inProgress = contactRows.filter((row) => ['contacted', 'in_progress'].includes(row.status)).length;
+  const awaitingVisaAnalysis = visaRows.filter((row) => row.status === 'submitted').length;
+  const pendingDocuments = visaRows.filter((row) =>
+    row.status === 'needs_information' && row.info_request !== 'answered'
+  ).length;
+  const { stale, completed } = getOverviewQueues();
+  const idleThreeDays = stale.filter((item) => item.days > 3).length;
+  const idleSevenDays = stale.filter((item) => item.days > 7).length;
+
+  overviewMetrics.replaceChildren();
+  renderOverviewMetric({
+    label: 'Novos contatos',
+    value: newContacts,
+    detail: 'Aguardando primeiro atendimento',
+    tone: 'blue',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4 20a8 8 0 0 1 16 0M19 8v6m-3-3h6"/></svg>',
+    onClick: () => { setInternalView('contacts'); kanban?.setStatusFilter('new'); },
+  });
+  renderOverviewMetric({
+    label: 'Atendimentos em andamento',
+    value: inProgress,
+    detail: 'Contatados ou em andamento',
+    tone: 'gold',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></svg>',
+    onClick: () => { setInternalView('contacts'); kanban?.setStatusFilter('active'); },
+  });
+  renderOverviewMetric({
+    label: 'Vistos aguardando análise',
+    value: awaitingVisaAnalysis,
+    detail: 'Formulários enviados à equipe',
+    tone: 'navy',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>',
+    onClick: () => {
+      setInternalView('visas');
+      if (visaSearchInput) visaSearchInput.value = labelStatus('submitted');
+      renderVisas();
+    },
+  });
+  renderOverviewMetric({
+    label: 'Pendências de documentos',
+    value: pendingDocuments,
+    detail: 'Aguardando retorno do cliente',
+    tone: 'amber',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>',
+    onClick: () => {
+      setInternalView('visas');
+      if (visaSearchInput) visaSearchInput.value = labelStatus('needs_information');
+      renderVisas();
+    },
+  });
+  renderOverviewMetric({
+    label: 'Sem atualização há +3 dias',
+    value: idleThreeDays,
+    detail: 'Solicitações ainda em aberto',
+    tone: 'soft',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    onClick: () => { overviewQueueMode = 'stale'; overviewStaleDays = 3; renderOverviewQueue(); overviewQueue.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+  });
+  renderOverviewMetric({
+    label: 'Sem atualização há +7 dias',
+    value: idleSevenDays,
+    detail: 'Prioridade de retorno',
+    tone: 'rose',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>',
+    onClick: () => { overviewQueueMode = 'stale'; overviewStaleDays = 7; renderOverviewQueue(); overviewQueue.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+  });
+  renderOverviewMetric({
+    label: 'Concluídos no mês',
+    value: completed.length,
+    detail: 'Com data de conclusão registrada',
+    tone: 'green',
+    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/></svg>',
+    onClick: () => { overviewQueueMode = 'completed'; renderOverviewQueue(); overviewQueue.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+  });
+
+  const contactBreakdown = [
+    { key: 'new', label: 'Novo', value: contactRows.filter((row) => row.status === 'new').length },
+    { key: 'contacted', label: 'Contatado', value: contactRows.filter((row) => row.status === 'contacted').length },
+    { key: 'in_progress', label: 'Em andamento', value: contactRows.filter((row) => row.status === 'in_progress').length },
+    { key: 'won', label: 'Convertido', value: contactRows.filter((row) => row.status === 'won').length },
+    { key: 'closed', label: 'Encerrado', value: contactRows.filter((row) => row.status === 'closed').length },
+  ];
+  const visaBreakdown = [
+    { key: 'draft', label: 'Rascunho', value: visaRows.filter((row) => row.status === 'draft').length },
+    { key: 'submitted', label: 'Enviado', value: visaRows.filter((row) => row.status === 'submitted').length },
+    { key: 'in_review', label: 'Em análise', value: visaRows.filter((row) => row.status === 'in_review').length },
+    { key: 'needs_information', label: 'Pedir informação', value: visaRows.filter((row) => row.status === 'needs_information').length },
+    { key: 'completed', label: 'Concluído', value: visaRows.filter((row) => row.status === 'completed').length },
+  ];
+  renderOverviewBreakdown(overviewContactFunnel, contactBreakdown, contactRows.length, (status) => {
+    setInternalView('contacts');
+    kanban?.setStatusFilter(status);
+  });
+  renderOverviewBreakdown(overviewVisaFunnel, visaBreakdown, visaRows.length, (status) => {
+    setInternalView('visas');
+    if (visaSearchInput) visaSearchInput.value = labelStatus(status);
+    renderVisas();
+  });
+  renderOverviewQueue();
 }
 
 function renderVisas() {
@@ -771,6 +1127,7 @@ async function loadAllData() {
     }
     kanban.set(contactRows, quotes.stages || []);
     renderVisas();
+    renderOverview();
     publishData();
   } catch (error) {
     console.error(error);

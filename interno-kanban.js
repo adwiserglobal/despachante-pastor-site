@@ -56,6 +56,7 @@ export function createKanban({ root, api, readableService, fmtDate, onChange }) 
   let stages = [];
   let cards = [];
   let query = '';
+  let statusFilter = '';
   let dragId = null;
   let busy = 0;
 
@@ -63,6 +64,8 @@ export function createKanban({ root, api, readableService, fmtDate, onChange }) 
   const stageCards = (stageId) => cards
     .filter((card) => card.stage_id === stageId)
     .filter((card) => {
+      if (statusFilter === 'active' && !['contacted', 'in_progress'].includes(card.status)) return false;
+      if (statusFilter && statusFilter !== 'active' && card.status !== statusFilter) return false;
       const q = searchValue();
       if (!q) return true;
       return [card.name, card.email, card.phone, card.vehicle_plate, readableService(card.service)].some((v) => String(v || '').toLowerCase().includes(q));
@@ -493,6 +496,28 @@ export function createKanban({ root, api, readableService, fmtDate, onChange }) 
       again.setSelectionRange(pos, pos);
     });
     search.appendChild(input);
+
+    const statusControl = el('label', 'kb-status-filter');
+    statusControl.appendChild(el('span', '', 'Status'));
+    const statusSelect = el('select');
+    [
+      ['', 'Todos'],
+      ['new', 'Novo'],
+      ['active', 'Em atendimento'],
+      ['won', 'Convertido'],
+      ['closed', 'Encerrado'],
+    ].forEach(([value, label]) => {
+      const option = el('option', '', label);
+      option.value = value;
+      option.selected = value === statusFilter;
+      statusSelect.appendChild(option);
+    });
+    statusSelect.addEventListener('change', () => {
+      statusFilter = statusSelect.value;
+      render();
+    });
+    statusControl.appendChild(statusSelect);
+
     const add = el('button', 'kb-btn outline');
     add.type = 'button';
     add.innerHTML = `${ICONS.plus}<span>Nova coluna</span>`;
@@ -501,7 +526,7 @@ export function createKanban({ root, api, readableService, fmtDate, onChange }) 
     exp.type = 'button';
     exp.innerHTML = `${ICONS.download}<span>Exportar CSV</span>`;
     exp.addEventListener('click', exportCsv);
-    toolbar.append(search, el('span', 'kb-spacer'), add, exp);
+    toolbar.append(search, statusControl, el('span', 'kb-spacer'), add, exp);
     root.appendChild(toolbar);
 
     const board = el('div', 'kb-board');
@@ -518,6 +543,7 @@ export function createKanban({ root, api, readableService, fmtDate, onChange }) 
       render();
     },
     get busy() { return busy > 0 || Boolean(document.querySelector('dialog.kb-dialog[open]')); },
+    setStatusFilter(value) { statusFilter = value || ''; query = ''; render(); },
     openCard(id) { const c = cards.find((x) => x.id === id); if (c) openCardDialog(c); },
     getCards: () => cards,
     getStages: () => stages,

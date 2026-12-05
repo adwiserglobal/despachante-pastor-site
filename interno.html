@@ -40,7 +40,8 @@
           <span><strong>Despachante Pastor</strong><small>Operações</small></span>
         </a>
         <nav class="internal-nav" aria-label="Área interna">
-          <button class="internal-nav-item active" type="button" data-view="contacts"><span>01</span> Contatos</button>
+          <button class="internal-nav-item active" type="button" data-view="overview"><span>00</span> Visão geral</button>
+          <button class="internal-nav-item" type="button" data-view="contacts"><span>01</span> Contatos</button>
           <button class="internal-nav-item" type="button" data-view="visas"><span>02</span> Vistos EUA</button>
         </nav>
         <div class="internal-sidebar-footer">
@@ -53,12 +54,67 @@
         <header class="internal-topbar">
           <div>
             <span class="internal-eyebrow">ÁREA INTERNA</span>
-            <h1 id="view-title">Contatos recebidos</h1>
+            <h1 id="view-title">Visão geral</h1>
           </div>
           <button id="refresh-data" class="internal-refresh" type="button">Atualizar</button>
         </header>
 
-        <section id="contacts-view" class="internal-view">
+        <section id="overview-view" class="internal-view">
+          <div class="overview-intro">
+            <div>
+              <span class="overview-eyebrow">RESUMO DO ESCRITÓRIO</span>
+              <h2>Seu escritório em um relance</h2>
+              <p>Veja o que chegou, o que está em andamento e o que precisa de atenção.</p>
+            </div>
+            <div class="overview-date-block">
+              <span>HOJE</span>
+              <strong id="overview-today">—</strong>
+              <small id="overview-last-updated">Atualizando dados...</small>
+            </div>
+          </div>
+
+          <div id="overview-metrics" class="overview-metrics" aria-label="Indicadores do escritório"></div>
+
+          <div class="overview-main-grid">
+            <section class="overview-panel overview-queue-panel">
+              <header class="overview-panel-head">
+                <div>
+                  <span class="overview-section-kicker">ACOMPANHAMENTO</span>
+                  <h2 id="overview-queue-title">Solicitações sem atualização</h2>
+                  <p id="overview-queue-description">Itens em aberto há mais de 3 dias</p>
+                </div>
+                <span id="overview-queue-count" class="overview-queue-count">0</span>
+              </header>
+              <div id="overview-queue" class="overview-queue"></div>
+            </section>
+
+            <div class="overview-side-panels">
+              <section class="overview-panel">
+                <header class="overview-panel-head compact">
+                  <div>
+                    <span class="overview-section-kicker">COMERCIAL</span>
+                    <h2>Funil de contatos</h2>
+                  </div>
+                  <button class="overview-text-link" type="button" data-overview-action="contacts">Abrir contatos</button>
+                </header>
+                <div id="overview-contact-funnel" class="overview-breakdown"></div>
+              </section>
+
+              <section class="overview-panel">
+                <header class="overview-panel-head compact">
+                  <div>
+                    <span class="overview-section-kicker">VISTOS EUA</span>
+                    <h2>Etapas dos formulários</h2>
+                  </div>
+                  <button class="overview-text-link" type="button" data-overview-action="visas">Abrir vistos</button>
+                </header>
+                <div id="overview-visa-funnel" class="overview-breakdown"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section id="contacts-view" class="internal-view" hidden>
           <div class="internal-stats" id="contact-stats"></div>
           <div id="kanban-root" class="kb-root"></div>
         </section>
