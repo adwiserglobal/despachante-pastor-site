@@ -197,6 +197,7 @@ export default async function handler(req, res) {
         const { data: activityRows } = await sb.from('internal_access_audit')
           .select('resource_id,action,created_at')
           .eq('resource_type', 'quote_requests')
+          .in('action', ['status:new', 'status:contacted', 'status:in_progress', 'status:won', 'status:closed', 'move_quote', 'update_notes'])
           .in('resource_id', quoteIds)
           .order('created_at', { ascending: false })
           .limit(5000);
@@ -251,6 +252,7 @@ export default async function handler(req, res) {
         const { data: activityRows } = await sb.from('internal_access_audit')
           .select('resource_id,action,created_at')
           .eq('resource_type', 'visa_applications')
+          .in('action', ['status:draft', 'status:submitted', 'status:in_review', 'status:needs_information', 'status:completed', 'status:archived', 'request_info'])
           .in('resource_id', visaIds)
           .order('created_at', { ascending: false })
           .limit(5000);

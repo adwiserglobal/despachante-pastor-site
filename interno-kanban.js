@@ -503,6 +503,8 @@ export function createKanban({ root, api, readableService, fmtDate, onChange }) 
     [
       ['', 'Todos'],
       ['new', 'Novo'],
+      ['contacted', 'Contatado'],
+      ['in_progress', 'Em andamento'],
       ['active', 'Em atendimento'],
       ['won', 'Convertido'],
       ['closed', 'Encerrado'],
