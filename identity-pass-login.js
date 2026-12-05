@@ -4,9 +4,19 @@
   const message = document.getElementById('identity-pass-login-message');
   if (!sb || !button || !message) return;
 
+  const logo = button.querySelector('img');
+  const spinner = button.querySelector('.identity-pass-login-spinner');
+
   function showMessage(text, tone = 'error') {
     message.textContent = text;
     message.className = 'identity-pass-login-message is-visible ' + tone;
+  }
+
+  function setLoading(loading) {
+    button.disabled = loading;
+    button.classList.toggle('is-loading', loading);
+    if (logo) logo.hidden = loading;
+    if (spinner) spinner.hidden = !loading;
   }
 
   if (
@@ -15,14 +25,13 @@
     !navigator.credentials
   ) {
     button.disabled = true;
+    button.title = 'Este navegador não oferece suporte a chaves de acesso.';
     showMessage('Este navegador não oferece suporte a chaves de acesso. Use seu e-mail e senha para entrar.', 'error');
   }
 
   button.addEventListener('click', async () => {
     if (button.disabled) return;
-    button.disabled = true;
-    button.classList.add('is-loading');
-    button.textContent = 'Aguardando seu dispositivo...';
+    setLoading(true);
     message.textContent = '';
     message.className = 'identity-pass-login-message';
     try {
@@ -47,9 +56,7 @@
         text = 'Nenhuma chave de acesso foi encontrada para este dispositivo. Entre com e-mail e senha.';
       }
       showMessage(text, 'error');
-      button.disabled = false;
-      button.classList.remove('is-loading');
-      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2V8a5 5 0 0 0-5-5Zm-3 7V8a3 3 0 1 1 6 0v2H9Zm3 3.2a1.8 1.8 0 0 1 .9 3.36V18h-1.8v-2.44A1.8 1.8 0 0 1 12 13.2Z"/></svg>Continuar com Identity Pass';
+      setLoading(false);
     }
   });
 })();
