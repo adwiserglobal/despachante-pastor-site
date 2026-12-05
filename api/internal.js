@@ -175,6 +175,37 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (action === 'release_note_status' || action === 'acknowledge_release_note') {
+      const version = String(body.version || '');
+      const allowedVersions = new Set(['2026-12-overview']);
+      if (!allowedVersions.has(version)) return json(res, 400, { error: 'Versão de atualização inválida.' });
+
+      const releaseAction = `seen:${version}`;
+      const { data: existing, error: lookupError } = await sb.from('internal_access_audit')
+        .select('id')
+        .eq('admin_email', user.email)
+        .eq('resource_type', 'internal_release_notes')
+        .eq('action', releaseAction)
+        .limit(1);
+      if (lookupError) throw lookupError;
+
+      if (action === 'release_note_status') {
+        return json(res, 200, { seen: Boolean(existing?.length) });
+      }
+
+      if (!existing?.length) {
+        const { error: insertError } = await sb.from('internal_access_audit').insert({
+          admin_user_id: null,
+          admin_email: user.email,
+          action: releaseAction,
+          resource_type: 'internal_release_notes',
+          resource_id: null,
+        });
+        if (insertError) throw insertError;
+      }
+      return json(res, 200, { ok: true });
+    }
+
     if (action === 'whoami') {
       await audit(sb, user, 'login_check', 'internal_portal');
       return json(res, 200, { ok: true, email: user.email });

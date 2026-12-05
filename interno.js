@@ -69,6 +69,9 @@ const detailTitle = document.querySelector('#visa-detail-title');
 const detailMeta = document.querySelector('#visa-detail-meta');
 const detailContent = document.querySelector('#visa-detail-content');
 const closeDetail = document.querySelector('#close-visa-detail');
+const releaseNotesDialog = document.querySelector('#release-notes-dialog');
+const releaseNotesDismiss = document.querySelector('#release-notes-dismiss');
+const RELEASE_NOTES_VERSION = '2026-12-overview';
 
 let currentUser = null;
 let currentView = 'overview';
@@ -159,6 +162,27 @@ async function confirmServerAccess(user) {
   return result?.ok === true && String(result.email || '').toLowerCase() === email;
 }
 
+async function showReleaseNotesIfNeeded() {
+  if (!currentUser || !releaseNotesDialog || releaseNotesDialog.open) return;
+  try {
+    const result = await api('release_note_status', { version: RELEASE_NOTES_VERSION });
+    if (result?.seen) return;
+  } catch (error) {
+    console.warn('Não foi possível consultar as notas de atualização:', error);
+  }
+  if (!releaseNotesDialog.open) releaseNotesDialog.showModal();
+}
+
+releaseNotesDismiss?.addEventListener('click', () => {
+  if (releaseNotesDialog?.open) releaseNotesDialog.close();
+});
+
+releaseNotesDialog?.addEventListener('close', () => {
+  if (!currentUser) return;
+  api('acknowledge_release_note', { version: RELEASE_NOTES_VERSION })
+    .catch((error) => console.warn('Não foi possível registrar a leitura das notas:', error));
+});
+
 async function enterApp(user) {
   currentUser = user;
   userEmailEl.textContent = user.email || '';
@@ -167,6 +191,7 @@ async function enterApp(user) {
   app.hidden = false;
   await loadAllData();
   await window.PastorLoader?.hide?.(550);
+  await showReleaseNotesIfNeeded();
 }
 
 async function rejectSession(message) {
