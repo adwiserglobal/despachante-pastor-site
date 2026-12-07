@@ -239,33 +239,27 @@ function renderReview() {
   fieldsRoot.querySelectorAll('[data-view-file]').forEach((button) => {
     button.addEventListener('click', () => viewDocument(button.dataset.viewFile));
   });
-  progressRoot.hidden = true;
+  progressRoot.hidden = false;
+  renderProgress();
   prevButton.hidden = false;
   nextButton.textContent = 'Confirmar e enviar';
 }
 
 function renderProgress() {
-  progressRoot.innerHTML = steps.map((step, index) => {
-    const classes = ['progress-step'];
-    if (index === state.currentStep) classes.push('active');
-    if (index < state.currentStep) classes.push('done');
-    const marker = index < state.currentStep ? '✓' : String(index + 1);
-    return `<button type="button" class="${classes.join(' ')}" data-step="${index}" ${index > state.currentStep ? 'disabled' : ''} aria-label="Passo ${index + 1}: ${escapeHtml(step.title)}"><b>${marker}</b><span>${escapeHtml(step.title)}</span></button>`;
-  }).join('');
+  const totalSteps = steps.length;
+  const progress = totalSteps
+    ? Math.min(100, Math.max(0, Math.round(((state.currentStep + 1) / totalSteps) * 100)))
+    : 0;
 
-  progressRoot.querySelectorAll('.progress-step.done').forEach((button) => {
-    button.addEventListener('click', async () => {
-      collectVisibleData();
-      const saved = await saveDraft(false);
-      if (!saved) {
-        alert('Não foi possível salvar suas respostas. Verifique a conexão antes de mudar de etapa.');
-        return;
-      }
-      state.currentStep = Number(button.dataset.step);
-      renderStep();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  });
+  progressRoot.innerHTML = `
+    <div class="application-progress-track"
+      role="progressbar"
+      aria-label="Progresso do formulário"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="${progress}">
+      <span class="application-progress-fill" style="width: ${progress}%"></span>
+    </div>`;
 }
 
 function validationError(field) {
