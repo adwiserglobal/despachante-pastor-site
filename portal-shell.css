@@ -362,3 +362,26 @@
 .portal-sidebar .portal-settings-button.is-active .portal-settings-nav-icon {
   color: #f1d99b;
 }
+
+
+/* Assinatura discreta no rodapé da área do cliente */
+.portal-attribution {
+  margin-top: auto;
+  padding: 18px 24px 22px;
+  color: #b8c0cb;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+.portal-attribution a {
+  color: #aeb8c5;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color .18s ease;
+}
+.portal-attribution a:hover,
+.portal-attribution a:focus-visible {
+  color: #7c899a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
