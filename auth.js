@@ -74,10 +74,12 @@ form.addEventListener('submit', async (event) => {
 
   try {
     if (mode === 'forgot') {
-      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/redefinir-senha`,
+      const response = await fetch('/api/auth/recovery', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
       });
-      if (error && error.status !== 400 && error.status !== 404) throw error;
+      if (!response.ok) throw new Error('Não foi possível enviar o e-mail agora. Tente novamente em instantes.');
       await window.PastorLoader?.hide?.(450);
       showMessage('Se existir uma conta com este e-mail, enviamos um link para criar uma nova senha. Confira também a caixa de spam.', 'success');
       submitButton.disabled = false;
