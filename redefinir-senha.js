@@ -5,43 +5,50 @@ const invalid = document.querySelector('#reset-invalid');
 const message = document.querySelector('#auth-message');
 const submit = document.querySelector('#reset-submit');
 
-let ready = false;
-function showReady() {
-  if (ready) return;
-  ready = true;
-  subtitle.textContent = 'Escolha uma nova senha para a sua conta.';
-  form.hidden = false;
-  invalid.hidden = true;
-}
+const params = new URLSearchParams(window.location.search);
+const tokenHash = params.get('token_hash');
+const recoveryTokenValid = Boolean(tokenHash && params.get('type') === 'recovery');
+
+// Retira o token da barra de endereço e só o consome após o envio da nova senha.
+if (recoveryTokenValid) window.history.replaceState({}, document.title, window.location.pathname);
+
 function show(text, type) {
   message.textContent = text;
   message.className = 'auth-message show ' + type;
 }
 
-// O link do e-mail cria uma sessão temporária de recuperação (evento PASSWORD_RECOVERY)
-sb.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') showReady(); });
-setTimeout(async () => {
-  if (ready) return;
-  const { data } = await sb.auth.getSession();
-  if (data.session && /type=recovery|access_token|code=/.test(location.href + location.hash)) showReady();
-  else { subtitle.textContent = ''; invalid.hidden = false; }
-}, 1800);
+if (recoveryTokenValid) {
+  subtitle.textContent = 'Escolha uma nova senha para a sua conta.';
+  form.hidden = false;
+  invalid.hidden = true;
+} else {
+  subtitle.textContent = '';
+  invalid.hidden = false;
+}
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (!recoveryTokenValid) return;
   const password = document.querySelector('#new-password').value;
   const confirm = document.querySelector('#confirm-password').value;
-  if (password.length < 6) return show('A senha precisa ter pelo menos 6 caracteres.', 'error');
+  if (password.length < 8) return show('A senha precisa ter pelo menos 8 caracteres.', 'error');
   if (password !== confirm) return show('As senhas não conferem.', 'error');
+
   submit.disabled = true;
-  submit.textContent = 'Salvando…';
-  const { error } = await sb.auth.updateUser({ password });
-  if (error) {
+  submit.textContent = 'Validando link…';
+  try {
+    const {error:verifyError} = await sb.auth.verifyOtp({token_hash:tokenHash,type:'recovery'});
+    if (verifyError) throw verifyError;
+    submit.textContent = 'Salvando…';
+    const {error:updateError} = await sb.auth.updateUser({password});
+    if (updateError) throw updateError;
+    show('Senha alterada com sucesso! Redirecionando para o login…', 'success');
+    await sb.auth.signOut();
+    setTimeout(() => window.location.replace('/login.html'),1800);
+  } catch(error) {
     submit.disabled = false;
     submit.textContent = 'Salvar nova senha';
-    return show(error.message && error.message.includes('different') ? 'Escolha uma senha diferente da anterior.' : (error.message || 'Não foi possível salvar a senha.'), 'error');
+    const expired = /expired|invalid|used|token/i.test(error?.message||'');
+    show(expired ? 'Este link expirou ou já foi utilizado. Volte ao login e solicite um novo link.' : (error?.message||'Não foi possível alterar a senha. Tente novamente.'),'error');
   }
-  show('Senha alterada com sucesso! Redirecionando para o login…', 'success');
-  await sb.auth.signOut();
-  setTimeout(() => window.location.replace('/login.html'), 1800);
 });
