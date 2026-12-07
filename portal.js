@@ -28,7 +28,29 @@ function createApplicationCard(application) {
   flag.className = 'request-country';
   flag.setAttribute('role', 'img');
   flag.setAttribute('aria-label', 'Bandeira dos Estados Unidos');
-  flag.textContent = '🇺🇸';
+  const starRows = [6, 5, 6, 5, 6, 5, 6, 5, 6];
+  const stars = starRows.map((count, row) => {
+    const startX = count === 6 ? 0.95 : 2.175;
+    return Array.from({ length: count }, (_, column) => {
+      const x = startX + column * 2.45;
+      const y = 0.72 + row * 1.18;
+      return `<path d="M0-.52 .12-.16 .5-.16 .19.07 .31.45 0 .22-.31.45-.19.07-.5-.16-.12-.16Z" transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"/>`;
+    }).join('');
+  }).join('');
+
+  const stripes = Array.from({ length: 13 }, (_, index) =>
+    index % 2 === 0
+      ? `<rect x="0" y="${(index * 20 / 13).toFixed(3)}" width="38" height="${(20 / 13 + 0.01).toFixed(3)}" fill="#b22234"/>`
+      : ''
+  ).join('');
+
+  flag.innerHTML = `
+    <svg viewBox="0 0 38 20" xmlns="http://www.w3.org/2000/svg" role="presentation" focusable="false">
+      <rect width="38" height="20" fill="#fff"/>
+      ${stripes}
+      <rect width="15.2" height="10.77" fill="#3c3b6e"/>
+      <g fill="#fff">${stars}</g>
+    </svg>`;
 
   const details = document.createElement('div');
   details.className = 'request-copy';

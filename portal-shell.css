@@ -345,3 +345,20 @@
   .portal-settings-form-actions { justify-content: stretch; }
   .portal-settings-submit { width: 100%; }
 }
+
+/* Ícone refinado de configurações */
+.portal-sidebar .portal-settings-nav-icon {
+  display: inline-grid;
+  flex: 0 0 18px;
+  place-items: center;
+  width: 18px;
+  color: var(--gold-400, #e2c57f);
+  transition: transform .22s ease, color .22s ease;
+}
+.portal-sidebar .portal-settings-button:hover .portal-settings-nav-icon {
+  transform: rotate(24deg);
+  color: #f1d99b;
+}
+.portal-sidebar .portal-settings-button.is-active .portal-settings-nav-icon {
+  color: #f1d99b;
+}
