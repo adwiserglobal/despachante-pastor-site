@@ -73,7 +73,7 @@
 
       const { error } = await sb.auth.updateUser({
         password: newPassword,
-        currentPassword,
+        current_password: currentPassword,
       });
       if (error) {
         const raw = String(error.message || '').toLowerCase();
