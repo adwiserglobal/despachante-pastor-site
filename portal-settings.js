@@ -42,11 +42,33 @@
     submit.disabled = true;
     submit.textContent = 'Atualizando senha...';
     try {
+      const { data: sessionData, error: sessionError } = await sb.auth.getSession();
+      if (sessionError) throw sessionError;
+      const previousSession = sessionData?.session;
+
       const { data: userData, error: userError } = await sb.auth.getUser();
       if (userError) throw userError;
       const user = userData?.user;
-      if (!user?.email) {
+      if (!user?.email || !user?.id || !previousSession) {
         throw new Error('Não foi possível identificar sua conta. Entre novamente e tente outra vez.');
+      }
+
+      const { data: reauthData, error: reauthError } = await sb.auth.signInWithPassword({
+        email: user.email,
+        password: currentPassword,
+      });
+      if (reauthError || reauthData?.user?.id !== user.id) {
+        if (reauthData?.user?.id && reauthData.user.id !== user.id) {
+          const { error: restoreError } = await sb.auth.setSession({
+            access_token: previousSession.access_token,
+            refresh_token: previousSession.refresh_token,
+          });
+          if (restoreError) {
+            await sb.auth.signOut();
+            window.location.replace('./login.html');
+          }
+        }
+        throw new Error('A senha atual está incorreta. Sua senha não foi alterada.');
       }
 
       const { error } = await sb.auth.updateUser({
