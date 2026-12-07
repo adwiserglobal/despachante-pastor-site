@@ -201,16 +201,45 @@
     }
   }
 
+  async function confirmIdentityWithPasskey() {
+    const { data: beforeData, error: beforeError } = await sb.auth.getSession();
+    if (beforeError) throw beforeError;
+    const previousSession = beforeData?.session;
+    const expectedUserId = previousSession?.user?.id;
+    if (!previousSession || !expectedUserId) {
+      throw new Error('Sua sessão expirou. Entre novamente antes de remover um dispositivo.');
+    }
+
+    const { data, error } = await sb.auth.signInWithPasskey();
+    if (error) throw error;
+    const verifiedUserId = data?.user?.id || data?.session?.user?.id;
+
+    if (!data?.session || verifiedUserId !== expectedUserId) {
+      const { error: restoreError } = await sb.auth.setSession({
+        access_token: previousSession.access_token,
+        refresh_token: previousSession.refresh_token,
+      });
+      if (restoreError) {
+        await sb.auth.signOut();
+        window.location.replace('./login.html');
+        throw new Error('A conta confirmada foi diferente da conta aberta. Entre novamente para continuar.');
+      }
+      throw new Error('A passkey confirmada pertence a outra conta. Nenhum dispositivo foi removido.');
+    }
+  }
+
   async function removeCredential(credential) {
     if (busy) return;
     const name = credential.friendly_name || 'este dispositivo';
-    if (!window.confirm('Remover ' + name + ' da sua conta? Você não poderá mais entrar por esta chave.')) return;
+    if (!window.confirm('Para remover ' + name + ', você precisará confirmar sua identidade com uma passkey. Deseja continuar?')) return;
     busy = true;
     enableButton.disabled = true;
+    setStatus('Confirme sua identidade', 'Use uma passkey da sua conta para autorizar a remoção deste dispositivo.');
     try {
+      await confirmIdentityWithPasskey();
       const { error } = await sb.auth.passkey.delete({ passkeyId: credential.id });
       if (error) throw error;
-      setStatus('Dispositivo removido', 'A chave de acesso foi desvinculada da sua conta.', 'success');
+      setStatus('Dispositivo removido', 'Sua identidade foi confirmada e a chave de acesso foi desvinculada da conta.', 'success');
       await refreshCredentials();
     } catch (error) {
       console.error('[Despachante Identity Pass] Falha ao remover chave:', error);

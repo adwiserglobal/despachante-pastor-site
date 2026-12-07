@@ -8,6 +8,38 @@
   }
   toggle.addEventListener('click', function () { setOpen(!sidebar.classList.contains('is-open')); });
   backdrop.addEventListener('click', function () { setOpen(false); });
+  var homeView = document.getElementById('portal-home-view');
+  var settingsView = document.getElementById('portal-settings-view');
+  var settingsButton = document.getElementById('portal-settings-button');
+  var settingsBack = document.getElementById('portal-settings-back');
+  var homeLink = document.getElementById('portal-home-link');
+
+  function showPortalView(view) {
+    var settingsOpen = view === 'settings';
+    homeView.hidden = settingsOpen;
+    settingsView.hidden = !settingsOpen;
+    settingsButton.classList.toggle('is-active', settingsOpen);
+    settingsButton.setAttribute('aria-pressed', String(settingsOpen));
+    homeLink.classList.toggle('is-active', !settingsOpen);
+    if (settingsOpen) {
+      homeLink.removeAttribute('aria-current');
+      settingsButton.setAttribute('aria-current', 'page');
+    } else {
+      settingsButton.removeAttribute('aria-current');
+      homeLink.setAttribute('aria-current', 'page');
+    }
+    setOpen(false);
+    if (window.location.hash !== (settingsOpen ? '#configuracoes' : '')) {
+      history.replaceState(null, '', window.location.pathname + window.location.search + (settingsOpen ? '#configuracoes' : ''));
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  settingsButton.addEventListener('click', function () { showPortalView('settings'); });
+  settingsBack.addEventListener('click', function () { showPortalView('home'); });
+  if (window.location.hash === '#configuracoes') showPortalView('settings');
+  else homeLink.setAttribute('aria-current', 'page');
+
 
   // Botões da sidebar acionam os botões existentes da página
   document.querySelectorAll('[data-proxy]').forEach(function (btn) {

@@ -28,12 +28,16 @@
           <small>Área do cliente</small>
         </a>
         <nav class="portal-sidebar-nav">
-          <a class="is-active" href="./portal.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span> Minhas solicitações</a>
+          <a id="portal-home-link" class="is-active" href="./portal.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span> Minhas solicitações</a>
           <button type="button" data-proxy="#new-self-application"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span> Nova aplicação</button>
           <button type="button" data-proxy="#new-family-application"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c1.9.7 3 2.4 3 5.2"/></svg></span> Adicionar familiar</button>
-          <a href="#identity-pass-section"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 6v5c0 4.8-2.9 8.2-7 10-4.1-1.8-7-5.2-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span> Identity Pass</a>
+          
         </nav>
         <div class="portal-sidebar-foot">
+          <button class="portal-settings-button" id="portal-settings-button" type="button" aria-controls="portal-settings-view" aria-pressed="false">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg></span>
+            Configurações
+          </button>
           <button class="logout-button" id="portal-logout" type="button">Sair</button>
         </div>
       </aside>
@@ -57,7 +61,7 @@
           </div>
         </header>
 
-    <main class="client-portal-main">
+    <main id="portal-home-view" class="client-portal-main">
       <div class="client-portal-heading">
         <span class="client-portal-kicker">ÁREA DO CLIENTE</span>
         <h1>Aplicações em andamento</h1>
@@ -84,6 +88,53 @@
           <div id="portal-tracking" class="portal-applications"></div>
         </div>
 
+
+      </div>
+    </main>
+    <main id="portal-settings-view" class="client-portal-main portal-settings-view" hidden>
+      <button id="portal-settings-back" class="portal-settings-back" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></svg>
+        Voltar para minhas solicitações
+      </button>
+      <div class="client-portal-heading">
+        <span class="client-portal-kicker">MINHA CONTA</span>
+        <h1>Configurações</h1>
+        <p>Gerencie seus dados de acesso e a segurança da sua conta.</p>
+      </div>
+
+      <section class="portal-settings-card" aria-labelledby="portal-password-title">
+        <div class="portal-settings-card-head">
+          <div class="portal-settings-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>
+          </div>
+          <div>
+            <h2 id="portal-password-title">Alterar senha</h2>
+            <p>Confirme sua senha atual para cadastrar uma nova.</p>
+          </div>
+        </div>
+        <form id="portal-password-form" class="portal-settings-form">
+          <div class="portal-settings-fields">
+            <div class="portal-settings-field">
+              <label for="portal-current-password">Senha atual</label>
+              <input id="portal-current-password" name="currentPassword" type="password" autocomplete="current-password" required />
+            </div>
+            <div class="portal-settings-field">
+              <label for="portal-new-password">Nova senha</label>
+              <input id="portal-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+              <small>Use pelo menos 8 caracteres.</small>
+            </div>
+            <div class="portal-settings-field portal-settings-field-full">
+              <label for="portal-confirm-password">Confirmar nova senha</label>
+              <input id="portal-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+            </div>
+          </div>
+          <div id="portal-password-feedback" class="portal-settings-feedback" role="status" aria-live="polite"></div>
+          <div class="portal-settings-form-actions">
+            <button id="portal-password-submit" class="portal-settings-submit" type="submit">Salvar nova senha</button>
+          </div>
+        </form>
+      </section>
+
         <section id="identity-pass-section" class="identity-pass-section" aria-labelledby="identity-pass-title">
           <div class="identity-pass-card">
             <div class="identity-pass-card-head">
@@ -105,7 +156,8 @@
             <p class="identity-pass-footnote">O Identity Pass é exclusivo do Despachante Pastor. Suas chaves ficam vinculadas à sua conta e não substituem o acesso por e-mail e senha.</p>
           </div>
         </section>
-      </div>
+
+    </main>
       <dialog id="family-application-dialog" class="family-application-dialog" aria-labelledby="family-modal-title">
         <form id="family-application-form" class="family-modal-form">
           <div class="family-modal-top"><span class="client-portal-kicker">VISTO AMERICANO</span><button id="family-modal-close" type="button" aria-label="Fechar">×</button></div>
@@ -128,7 +180,6 @@
           <button type="submit" class="button button-gold button-large">Continuar para o questionário →</button>
         </form>
       </dialog>
-    </main>
       </div>
     </div>
 
@@ -138,6 +189,7 @@
     <script src="./loading-screen.js"></script>
     <script src="./portal.js"></script>
     <script src="./identity-pass-client.js"></script>
+    <script src="./portal-settings.js"></script>
     <script src="./portal-shell.js"></script>
     <a class="floating-whatsapp" href="https://wa.me/551144382633?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20gostaria%20de%20atendimento." target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp" title="Conversar no WhatsApp">
     <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3.1A12.8 12.8 0 0 0 5.02 22.38l-1.7 6.4 6.53-1.72A12.8 12.8 0 1 0 16 3.1Zm0 23.2a10.35 10.35 0 0 1-5.3-1.44l-.38-.22-3.9 1.02 1.04-3.8-.24-.38A10.4 10.4 0 1 1 16 26.3Zm5.77-7.87c-.31-.16-1.85-.91-2.14-1.02-.29-.1-.49-.15-.7.16-.2.31-.8 1.02-.98 1.23-.18.2-.36.23-.68.07-.31-.16-1.32-.48-2.52-1.56-.93-.83-1.55-1.85-1.73-2.17-.18-.31-.02-.48.14-.64.14-.14.31-.36.47-.55.16-.18.21-.31.31-.52.11-.21.06-.39-.02-.55-.08-.16-.7-1.69-.97-2.3-.25-.62-.51-.53-.7-.54h-.6c-.21 0-.55.08-.84.39-.28.31-1.1 1.08-1.1 2.62s1.13 3.03 1.28 3.24c.16.2 2.22 3.37 5.36 4.74.75.32 1.33.51 1.79.66.75.24 1.43.2 1.97.12.6-.09 1.85-.76 2.11-1.49.26-.73.26-1.36.18-1.49-.08-.13-.29-.21-.6-.36Z"/></svg>

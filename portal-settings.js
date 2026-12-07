@@ -1,0 +1,74 @@
+(() => {
+  const sb = window.despachanteSupabase;
+  const form = document.getElementById('portal-password-form');
+  const feedback = document.getElementById('portal-password-feedback');
+  const submit = document.getElementById('portal-password-submit');
+  if (!sb || !form || !feedback || !submit) return;
+
+  function showFeedback(message, tone) {
+    feedback.textContent = message;
+    feedback.dataset.tone = tone;
+    feedback.classList.add('is-visible');
+  }
+
+  function clearFeedback() {
+    feedback.textContent = '';
+    feedback.removeAttribute('data-tone');
+    feedback.classList.remove('is-visible');
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearFeedback();
+
+    const currentPassword = form.elements.currentPassword.value;
+    const newPassword = form.elements.newPassword.value;
+    const confirmPassword = form.elements.confirmPassword.value;
+
+    if (newPassword.length < 8) {
+      showFeedback('A nova senha precisa ter pelo menos 8 caracteres.', 'error');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showFeedback('A confirmação não corresponde à nova senha.', 'error');
+      form.elements.confirmPassword.focus();
+      return;
+    }
+    if (currentPassword === newPassword) {
+      showFeedback('Escolha uma senha diferente da senha atual.', 'error');
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = 'Atualizando senha...';
+    try {
+      const { data: userData, error: userError } = await sb.auth.getUser();
+      if (userError) throw userError;
+      const user = userData?.user;
+      if (!user?.email) {
+        throw new Error('Não foi possível identificar sua conta. Entre novamente e tente outra vez.');
+      }
+
+      const { error } = await sb.auth.updateUser({
+        password: newPassword,
+        currentPassword,
+      });
+      if (error) {
+        const raw = String(error.message || '').toLowerCase();
+        if (raw.includes('current password') || raw.includes('password should be different') || raw.includes('invalid')) {
+          throw new Error('A senha atual está incorreta ou a nova senha não foi aceita. Confira os dados e tente novamente.');
+        }
+        throw error;
+      }
+
+      form.reset();
+      showFeedback('Senha alterada com sucesso. Use a nova senha no próximo acesso.', 'success');
+    } catch (error) {
+      console.error('[Despachante Configurações] Falha ao alterar senha:', error);
+      showFeedback(error.message || 'Não foi possível alterar sua senha. Tente novamente.', 'error');
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Salvar nova senha';
+    }
+  });
+})();
