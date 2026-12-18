@@ -675,3 +675,44 @@ textarea.kb-input { resize: vertical; }
   .release-notes-footer > span { max-width: none; }
   .release-notes-footer button { width: 100%; }
 }
+
+
+/* Ação de exclusão dos formulários de visto: ícone compacto e vermelho */
+.internal-table .danger-button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  min-width: 36px;
+  height: 34px;
+  min-height: 34px;
+  margin-left: 8px;
+  padding: 0;
+  border: 1px solid #f0c2bf !important;
+  border-radius: 9px;
+  color: #c62828 !important;
+  background: #fff !important;
+  vertical-align: middle;
+}
+.internal-table .danger-button svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.internal-table .danger-button:hover:not(:disabled) {
+  color: #a71919 !important;
+  border-color: #e7a7a2 !important;
+  background: #fff0ef !important;
+}
+.internal-table .danger-button:focus-visible {
+  outline: 3px solid rgba(198, 40, 40, .2);
+  outline-offset: 2px;
+}
+.internal-table .danger-button:disabled {
+  cursor: wait;
+  opacity: .45;
+}
