@@ -115,7 +115,7 @@ function inputFor(field) {
       : field.name === 'monthly_income' ? 'inputmode="decimal" placeholder="Ex.: 5.000,00"'
       : field.name === 'us_ssn' ? 'inputmode="numeric" maxlength="11"'
       : field.name === 'rg' ? 'inputmode="numeric" maxlength="14" autocapitalize="characters"'
-      : field.name === 'previous_visa_number' ? 'inputmode="numeric" maxlength="8"'
+      : field.name === 'previous_visa_number' ? 'inputmode="text" maxlength="16" autocapitalize="characters" spellcheck="false" autocomplete="off"'
       : field.name === 'employer_school' ? 'maxlength="160"' : '';
     const inputType = field.name === 'passport_number' ? 'text' : (field.type || 'text');
     control = `<input name="${field.name}" type="${inputType}" value="${escapeHtml(value)}" ${extra} ${req} ${autocomplete} ${placeholder}>`;
