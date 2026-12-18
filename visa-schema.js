@@ -67,7 +67,7 @@ window.VISA_STEPS = [
       { name: 'us_driver_license', label: 'Você tem ou já teve carteira de motorista americana?', type: 'yesno' },
       { name: 'had_us_visa', label: 'Tem visto emitido para o EUA?', type: 'yesno' },
       { name: 'previous_visa_issue_date', label: 'Data de emissão do visto', hint: '(DD/MM/AAAA)', showIf: { had_us_visa: 'sim' } },
-      { name: 'previous_visa_number', label: 'Número do visto', hint: '8 dígitos, somente números', showIf: { had_us_visa: 'sim' } },
+      { name: 'previous_visa_number', label: 'Número do visto', hint: 'Letras e números, conforme aparece no visto', showIf: { had_us_visa: 'sim' } },
       { name: 'previous_visa_file', label: 'Foto do visto anterior', type: 'file', required: true, showIf: { had_us_visa: 'sim' } },
       { name: 'same_visa_type', label: 'Você está solicitando o mesmo tipo de visto solicitado anteriormente?', type: 'yesno', showIf: { had_us_visa: 'sim' } },
       { name: 'same_country_application', label: 'Você está se inscrevendo no mesmo país onde o visto anterior foi emitido? E este é o seu país de residência principal?', type: 'yesno', showIf: { had_us_visa: 'sim' } },
