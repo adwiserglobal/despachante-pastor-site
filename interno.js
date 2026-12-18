@@ -372,9 +372,11 @@ function buildDeleteButton(what, onConfirm) {
   const button = document.createElement('button');
   button.className = 'detail-button danger-button';
   button.type = 'button';
-  button.textContent = 'Excluir';
+  button.setAttribute('aria-label', 'Excluir formulário');
+  button.title = 'Excluir formulário';
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 5v5m4-5v5"/></svg>';
   button.addEventListener('click', async () => {
-    if (!window.confirm(`Excluir ${what}?\n\nEsta ação é permanente e não pode ser desfeita.`)) return;
+    if (!window.confirm('Excluir ' + what + '?\n\nEsta ação é permanente e não pode ser desfeita.')) return;
     button.disabled = true;
     try {
       await onConfirm();
