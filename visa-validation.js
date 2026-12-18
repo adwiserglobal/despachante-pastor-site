@@ -184,7 +184,7 @@
     }
     if(name==='rg' && !/^[0-9X.\-]{5,14}$/.test(v))return 'Informe o RG somente com números (e X, se houver).';
     if(name==='rg' && digits(v).length<5)return 'O RG deve ter ao menos 5 dígitos.';
-    if(name==='previous_visa_number' && !/^\d{8}$/.test(v))return 'O número do visto deve ter 8 dígitos, somente números.';
+    if(name==='previous_visa_number' && !/^[A-Z0-9]{1,16}$/i.test(v))return 'Informe o número do visto usando somente letras e números (até 16 caracteres).';
     if(name==='employer_school' && looksLikeCnpj(v) && !validCnpj(v))return 'CNPJ inválido. Confira os 14 dígitos ou informe o nome da empresa.';
     if(name==='monthly_income'){
       if(!/^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+(,\d{1,2})?$/.test(v))return 'Informe um valor numérico em reais, por exemplo 5.000,00.';
@@ -199,7 +199,7 @@
     if(name==='us_ssn')return formatSsn(value);
     if(name==='rg')return formatRg(value);
     if(name==='monthly_income')return formatMoney(value);
-    if(name==='previous_visa_number')return digits(value).slice(0,8);
+    if(name==='previous_visa_number')return String(value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);
     if(name==='employer_school')return looksLikeCnpj(value)?formatCnpj(value):value;
     if(name==='passport_number')return String(value||'').toUpperCase().replace(/[^\p{L}\p{N} .-]/gu,'').slice(0,24);
     return value;
